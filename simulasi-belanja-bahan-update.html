@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Simulasi Belanja Bahan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4f5f7;font:15px system-ui}header{padding:22px 16px;background:#111a2b;border-bottom:1px solid #35415a}h1,h2{color:#d8b45a;margin:0 0 12px}h1{font-size:22px}main{max-width:950px;margin:auto;padding:15px;display:grid;gap:14px}.card{background:#151e30;border:1px solid #35415a;border-radius:14px;padding:15px}.muted{color:#aab4c5;font-size:12px}input,select{padding:10px;border-radius:9px;border:1px solid #35415a;background:#0d1525;color:white;font:inherit;max-width:100%}button{padding:9px 12px;border:0;border-radius:9px;background:#d8b45a;font-weight:bold}.prices{display:flex;gap:12px;flex-wrap:wrap}.stats{display:flex;gap:12px;flex-wrap:wrap}.stats b{color:#d8b45a}.search{display:flex;gap:8px}.search input{flex:1;min-width:0}.list{max-height:300px;overflow:auto}.item{padding:10px 0;border-bottom:1px solid #35415a;display:flex;justify-content:space-between;gap:8px;align-items:center}.table{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}td,th{padding:9px;border-bottom:1px solid #35415a;text-align:left;font-size:13px}th{color:#aab4c5}.qty{width:70px}footer{text-align:center;padding:20px;color:#aab4c5;font-size:11px}@media(min-width:700px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style></head>
+<body>
+<header><h1>SIMULASI BELANJA BAHAN</h1><div class="muted">Database harga profil, kaca, ACP & aksesoris · CA / BR / WH / URK</div></header>
+<main>
+<section class="card"><h2>Pilih harga supplier</h2><div class="prices"><label><input type="radio" name="tier" value="CA" checked> CA</label><label><input type="radio" name="tier" value="BR"> BR</label><label><input type="radio" name="tier" value="WH"> WH</label><label><input type="radio" name="tier" value="URK"> URK</label></div><p class="muted">Pilihan harga supplier berlaku untuk profil aluminium. Harga bahan tambahan memakai harga tetap yang sudah dimasukkan.</p></section>
+<section class="card"><h2>Ringkasan</h2><div class="stats"><span>Jenis: <b id="types">0</b></span><span>Jumlah: <b id="bars">0</b></span><span>Total: <b id="total">Rp0</b></span></div><p><button id="copy">Salin daftar</button> <button id="clear">Kosongkan</button></p></section>
+<section class="card wide"><h2>Cari bahan</h2><div class="search"><input id="q" placeholder="Nama bahan atau kode"><select id="cat"><option value="">Semua kategori</option></select></div><div class="list" id="results"></div></section>
+<section class="card wide"><h2>Keranjang belanja</h2><div class="table"><table><thead><tr><th>Bahan / kode</th><th>Panjang / satuan</th><th>Harga</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody id="cart"></tbody></table></div><p id="empty" class="muted">Belum ada bahan.</p></section>
+<section class="card wide"><h2>Catatan</h2><p class="muted">Harga bahan tambahan: kaca bening/riben per lembar ukuran 100×200 cm; ACP per lembar ukuran 244×122 cm; handel pintu per buah. Satuan aksesoris lain dapat disesuaikan saat belanja. Keranjang tersimpan di browser/perangkat ini.</p></section>
+</main><footer>SIMULASI BELANJA BAHAN · ALFAREZI.ID</footer>
+<script>
+const data=[
+["3 INCH M POLOS (KACA MATI)","90429TP",6,239500,256500,249500,285000,"Kusen"],
+["3 INCH OPENBACK POLOS (KUSEN)","90428TP",6,199000,213000,207500,237000,"Kusen"],
+["3 INCH TUTUP M (TUTUP KACA MATI)","90412TP",6,117500,126000,122500,140000,"Kusen"],
+["3 INCH TUTUP RATA (TUTUP OPENBACK)","90411TP",6,81000,86500,84000,96000,"Kusen"],
+["3 INCH GLASBEET Z","90415TP",6,86000,92000,89500,102500,"Kusen"],
+["3 INCH DOORZAMB (KUSEN GENDONG)","950713",6,242500,259500,253000,288500,"Kusen"],
+["3 INCH Z POLOS (MOTORAN)","90414TP",6,215500,231000,225000,256500,"Kusen"],
+["4 INCH M POLOS (KACA MATI)","90559TP",6,327000,350500,341000,389500,"Kusen"],
+["4 INCH OPENBACK POLOS (KUSEN)","90560TP",6,280500,300500,292500,334000,"Kusen"],
+["4 INCH TUTUP M (TUTUP KACA MATI)","90562TP",6,162000,173500,169000,192500,"Kusen"],
+["4 INCH TUTUP RATA (TUTUP OPENBACK)","90561TP",6,115000,123000,120000,137000,"Kusen"],
+["4 INCH GLASBEET Z","90554ATP",6,128500,137500,134000,152500,"Kusen"],
+["4 INCH DOORZAMB (KUSEN GENDONG)","95073TP",6,330500,353500,344500,393000,"Kusen"],
+["4 INCH Z POLOS (MOTORAN)","90558TP",6,304000,325500,317000,362000,"Kusen"],
+["SWING DOOR AMBANG BAWAH","92000A",6,462500,495500,482000,550500,"Swing Door"],
+["SWING DOOR TIANG MOHER","92001A",6,421000,451000,439000,501500,"Swing Door"],
+["SWING DOOR TIANG POLOS","92002A",6,402500,431000,419500,479000,"Swing Door"],
+["SWING DOOR GLASBEET AMBANG","92003A",6,80000,85500,83000,95000,"Swing Door"],
+["SWING DOOR AMBANG ATAS","92005A",6,334500,358000,348500,398000,"Swing Door"],
+["SWING DOOR TIANG ENGSEL","92006A",6,405000,434000,422500,482500,"Swing Door"],
+["SWING DOOR TIANG MOHER","92001A",4.4,309000,331000,322000,367500,"Swing Door"],
+["SWING DOOR TIANG POLOS","92002A",4.4,295500,316000,308000,351500,"Swing Door"],
+["SWING DOOR TIANG ENGSEL","92006A",4.4,297000,318500,310000,354000,"Swing Door"],
+["SWING DOOR STOPER PINTU KECIL 3.5CM","93201",6,69000,74000,72000,82000,"Swing Door"],
+["SWING DOOR STOPER PINTU BESAR 5CM","93204",6,87500,93500,91000,104000,"Swing Door"],
+["SWING DOOR TUTUP GOT LUBANG M UNTUK 3/4","9000",6,51500,55000,53500,61000,"Swing Door"],
+["JALUSI JALUSI 3 INCH","7014",6,121000,129500,126000,144000,"Jalusi"],
+["JALUSI U JALUSI 3 INCH","104",6,91000,97500,95000,108500,"Jalusi"],
+["CASEMENT DAUN JENDELA 3 MACAM","91863",6,192000,205500,200000,228500,"Casement"],
+["CASEMENT GLASBEET JENDELA 3 MACAM","91861",6,88000,94500,92000,105000,"Casement"],
+["CASEMENT STOPER KAKI","91862",6,146000,156000,152000,173500,"Casement"],
+["CASEMENT STOPER RATA","8130A",6,103500,111000,108000,123000,"Casement"],
+["CASEMENT KUSEN WINDOW WALL","91847R",6,263500,282500,275000,314000,"Casement"],
+["CASEMENT TUTUP WINDOW WALL","91848",6,138000,148000,144000,164500,"Casement"],
+["CASEMENT CASEMENT GUNUNG","91858",6,218000,233500,227500,259500,"Casement"],
+["CASEMENT CASEMENT KOTAK","91866",6,231500,248000,241500,275500,"Casement"],
+["SLIDING DOOR TIANG KAIT","9054",6,202500,217000,211500,241500,"Sliding Door"],
+["SLIDING DOOR TIANG POLOS","99055T",6,201000,215500,209500,239500,"Sliding Door"],
+["SLIDING DOOR AMBANG ATAS","99056TP",6,186500,200000,194500,222000,"Sliding Door"],
+["SLIDING DOOR AMBANG BAWAH","99058TP",6,264000,283000,275500,314500,"Sliding Door"],
+["SLIDING DOOR REIL ATAS DOUBLE","99102TP",6,319000,341500,332500,379500,"Sliding Door"],
+["SLIDING DOOR REIL BAWAH DOUBLE","99103TP",6,273000,292500,284500,325000,"Sliding Door"],
+["SLIDING DOOR PENTOKAN DOUBLE","99104TP",6,188000,201500,196000,224000,"Sliding Door"],
+["SLIDING DOOR REIL ATAS SINGLE","99105TP",6,174000,186000,181000,207000,"Sliding Door"],
+["SLIDING DOOR REIL BAWAH SINGLE","99106TP",6,135000,144500,141000,160500,"Sliding Door"],
+["SLIDING DOOR PENTOKAN SINGLE","99108TP",6,124500,133500,130000,148500,"Sliding Door"],
+["SLIDING DOOR TIANG POLOS","99055A",6,166000,178000,173000,197500,"Sliding Door"],
+["PINTU LIPAT TIANG SIRIP 6CM","8005",6,367500,393500,383000,437500,"Pintu Lipat"],
+["PINTU LIPAT TIANG SIRIP 8CM","8004",6,436500,467500,455000,520000,"Pintu Lipat"],
+["PINTU LIPAT AMBANG BAWAH","8006",6,487500,522000,508000,580000,"Pintu Lipat"],
+["PINTU LIPAT TIANG PINTU 6CM","8002",6,325000,348000,339000,387000,"Pintu Lipat"],
+["PINTU LIPAT TIANG PINTU 8CM","8003",6,394500,422500,411000,469500,"Pintu Lipat"],
+["SLIDING WINDOW TIANG POLOS","2714",6,125000,134000,130500,149000,"Sliding Window"],
+["SLIDING WINDOW TIANG KAIT","2715",6,149500,160000,156000,178000,"Sliding Window"],
+["SLIDING WINDOW AMBANG BAWAH","99059",6,162500,174000,169500,193500,"Sliding Window"],
+["SLIDING WINDOW AMBANG ATAS","99057",6,123000,132000,128500,146500,"Sliding Window"],
+["SLIDING WINDOW PENTOKAN","99064TP",6,157500,168500,164000,187000,"Sliding Window"],
+["SLIDING WINDOW REIL ATAS","99066TP",6,213500,228500,222500,254000,"Sliding Window"],
+["SLIDING WINDOW REIL BAWAH","99063TP",6,186000,199500,194000,221500,"Sliding Window"],
+["TIANG MAHKOTA","115",6,467000,500500,487000,556000,"Mahkota"],
+["MAHKOTA","118",6,198000,212000,206500,235500,"Mahkota"],
+["SPANDREL DOUBLE","116",6,204500,218500,213000,243000,"Spandrel"],
+["SPANDREL 88MM X 6.10 X 0.6","7013",6,91000,97000,97000,106500,"Spandrel"],
+["SPANDREL PERTAMINA","7026",6,128500,137500,137500,151000,"Spandrel"],
+["SPANDREL ETALASE 9CM + U","5053",6,161000,172500,172500,189000,"Spandrel"],
+["SPANDREL ETALASE 12CM + U","5057",6,211000,225500,225500,247500,"Spandrel"],
+["SLAD ROLLING DOOR","7006",6,71500,76500,76500,84000,"Slad"],
+["SLAD ROLLING DOOR","7006",5.5,65500,70000,70000,77000,"Slad"],
+["SLAD ROLLING DOOR","7006",5,59500,64000,64000,70000,"Slad"],
+["SPIGOT 1.4MM","1213A",6,72500,null,null,null,"Siku/Spigot"],
+["SPIGOT 1.2MM","1213B",6,62500,null,null,null,"Siku/Spigot"],
+["SPIGOT 1.7MM","1219",6,99000,null,null,null,"Siku/Spigot"],
+["SIKU 1/2 12.7X12.7X0.7","1010B",6,25000,26500,26500,29000,"Siku/Spigot"],
+["SIKU 1/2 12X12X0.6","1007",6,19500,21000,21000,23000,"Siku/Spigot"],
+["SIKU 3/4 19X19X0.7","1019A",6,37500,40000,40000,44000,"Siku/Spigot"],
+["HOLLOW 22.5X22.5","2542",6,74500,80000,80000,87500,"Hollow"],
+["HOLLOW 1X1 25X25X0.7 FULL","2550A",6,96500,103500,103500,113500,"Hollow"],
+["HOLLOW 10X20","2610",6,49500,53000,53000,58000,"Hollow"],
+["HOLLOW 1X1 1/2","2641",6,96000,103000,103000,113000,"Hollow"],
+["HOLLOW 1X1 1/2 FULL","2645",6,139500,149500,149500,164000,"Hollow"],
+["HOLLOW 50.8X25.4","2660A",6,190500,203500,203500,223500,"Hollow"],
+["HOLLOW 11X23","2619",6,58500,62500,62500,68500,"Hollow"],
+["HOLLOW 11X23 + U","2713",6,66000,71000,71000,77500,"Hollow"],
+["HOLLOW 40X23X0.6","2653",6,116000,124000,124000,136000,"Hollow"],
+["HOLLOW 1X2 50.8X25.4X0.9 FULL","2660B",6,190500,203500,203500,223500,"Hollow"],
+["HOLLOW 22.70X31.85","2743",6,85500,91500,91500,100500,"Hollow"],
+["HOLLOW 38X38","2574A",6,190500,203500,203500,223500,"Hollow"],
+["U CHANNEL 1/2","1933",6,29500,31500,31500,34500,"U Channel"],
+["U STRIPE 3/8","01931A",6,21500,23000,23000,25500,"U Channel"],
+["OB 1 1/4","5031",6,112000,119500,119500,131000,"OS/OB"],
+["OS 1 1/4","5032",6,113500,121500,121500,133000,"OS/OB"],
+["OS 1 1/2","5025",6,111500,119000,119000,130500,"OS/OB"],
+["HANDLE BAMBU","108",6,256500,274500,274500,301000,"Lain-lain"],
+["ORNAMEN AL","117",6,60000,64000,64000,70500,"Ornamen"],
+["TIANG PINTU EXPANDA","129",6,224000,239500,239500,263000,"Lain-lain"],
+["LIS PANCING","T9475",6,36500,39000,39000,42500,"Lain-lain"],
+["H BESAR","5041",6,123500,132000,132000,144500,"Lain-lain"],
+["M SHOWCASE","5046A",6,67000,71500,71500,78500,"Lain-lain"],
+["U SHOWCASE","5058",6,63500,68000,68000,74500,"Lain-lain"],
+["FRAME KITCHEN SET POLOS","95024",6,238000,254500,254500,279500,"Kitchen Set"],
+["FRAME KITCHEN SET HANDLE","95025",6,328000,351000,351000,385000,"Kitchen Set"]
+];
+const extras=[
+["KACA BENING 100×200","KACA-BENING",null,150000,150000,150000,150000,"Bahan Tambahan",true,"lembar"],
+["KACA RIBEN 100×200","KACA-RIBEN",null,220000,220000,220000,220000,"Bahan Tambahan",true,"lembar"],
+["ACP 244×122","ACP",null,210000,210000,210000,210000,"Bahan Tambahan",true,"lembar"],
+["SILENT","SILENT",null,40000,40000,40000,40000,"Aksesoris",true,"buah"],
+["HANDEL PINTU","HANDEL-PINTU",null,150000,150000,150000,150000,"Aksesoris",true,"buah"],
+["RABUNCIS","RABUNCIS",null,20000,20000,20000,20000,"Aksesoris",true,"buah"],
+["ENGSEL PINTU","ENGSEL-PINTU",null,27000,27000,27000,27000,"Aksesoris",true,"buah"],
+["ENGSEL CASEMENT","ENGSEL-CASEMENT",null,30000,30000,30000,30000,"Aksesoris",true,"buah"],
+["REL SLIDING","REL-SLIDING",null,200000,200000,200000,200000,"Aksesoris",true,"set"]
+];
+const all=[...data,...extras];
+const $=id=>document.getElementById(id), money=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+let tier='CA',cart=JSON.parse(localStorage.getItem('sbb_cart')||'[]'),ix={CA:3,BR:4,WH:5,URK:6};
+[...new Set(all.map(x=>x[7]))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;$('cat').append(o)});
+function price(x){return x[ix[tier]]}function save(){localStorage.setItem('sbb_cart',JSON.stringify(cart))}
+function add(i){let a=cart.find(x=>x.i===i);if(a)a.qty++;else cart.push({i,qty:1});save();render()}
+function changeQty(i,v){cart[i].qty=Math.max(1,Math.floor(+v||1));save();render()}
+function removeItem(i){cart.splice(i,1);save();render()}
+function showResults(){let q=$('q').value.toLowerCase(),c=$('cat').value;let a=all.map((x,i)=>({x,i})).filter(o=>(!c||o.x[7]===c)&&(!q||(o.x[0]+' '+o.x[1]).toLowerCase().includes(q)));$('results').innerHTML=a.map(o=>`<div class="item"><div><b>${o.x[0]}</b><div class="muted">${o.x[1]} · ${o.x[8]?'Harga per '+o.x[9]:o.x[2]+' m'} · ${price(o.x)==null?'Harga belum tersedia':money(price(o.x))}</div></div><button onclick="add(${o.i})">Tambah</button></div>`).join('')||'<p class="muted">Tidak ditemukan.</p>'}
+function render(){let total=0,bars=0;$('cart').innerHTML=cart.map((a,i)=>{let x=all[a.i],p=price(x),sub=p==null?0:p*a.qty;total+=sub;bars+=a.qty;return `<tr><td>${x[0]}<div class="muted">${x[1]}</div></td><td>${x[8]?x[9]:x[2]+' m'}</td><td>${p==null?'—':money(p)}</td><td><input class="qty" type="number" min="1" value="${a.qty}" onchange="changeQty(${i},this.value)"></td><td><b>${p==null?'—':money(sub)}</b></td><td><button onclick="removeItem(${i})">Hapus</button></td></tr>`}).join('');$('empty').style.display=cart.length?'none':'block';$('types').textContent=cart.length;$('bars').textContent=bars;$('total').textContent=money(total);showResults()}
+document.querySelectorAll('[name=tier]').forEach(e=>e.addEventListener('change',()=>{tier=e.value;render()}));$('q').addEventListener('input',showResults);$('cat').addEventListener('change',showResults);
+$('clear').onclick=()=>{if(confirm('Kosongkan keranjang?')){cart=[];save();render()}};
+$('copy').onclick=()=>{let s=[`SIMULASI BELANJA BAHAN - ${tier}`,...cart.map(a=>{let x=all[a.i],p=price(x);return `${x[0]} (${x[1]}) ${x[8]?x[9]:x[2]+'m'} x ${a.qty} = ${p==null?'harga kosong':money(p*a.qty)}`}),`TOTAL ${money(cart.reduce((s,a)=>s+(price(all[a.i])||0)*a.qty,0))}`].join('\n');navigator.clipboard?.writeText(s).then(()=>alert('Daftar disalin')).catch(()=>prompt('Salin daftar:',s))};
+render();
+</script></body></html>
